@@ -1,8 +1,9 @@
-import { Body, Injectable } from '@nestjs/common';
+import { Body, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './users.entity';
 import { CreateUserDto } from './dtos/create-user.dto';
+import { UpdateUserDto } from './dtos/update.user.dto';
 
 @Injectable()
 export class UsersService {
@@ -19,6 +20,23 @@ export class UsersService {
 
     findByEmail(email: string) {
         return this.repo.findOneBy({ email });
+    }
+
+    async update(id: number, attrs: Partial<User>) {
+        const user = await this.repo.findOneBy({ id });
+        if (!user) {
+            return new NotFoundException('User not found');
+        }
+        Object.assign(user, attrs)
+        return this.repo.save(user);
+    }
+
+    async remove(id: number) {
+        const user = await this.repo.findOneBy({ id });
+        if (!user) {
+            return new NotFoundException('User not found');
+        }
+        return this.repo.remove(user);
     }
 
 }
