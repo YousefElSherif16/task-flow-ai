@@ -50,6 +50,10 @@ lerna-debug.log*
 .tmp
 
 # Runtime data
+*.http
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 pids
 *.pid
 *.seed
