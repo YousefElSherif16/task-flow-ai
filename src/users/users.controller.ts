@@ -4,15 +4,24 @@ import { Serialize } from '../interceptors/serialize.interceptor';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UpdateUserDto } from './dtos/update.user.dto';
 import { UserDto } from './dtos/user.dto';
+import { AuthService } from './auth.service';
 
 @Controller('users')
 @Serialize(UserDto)
 export class UsersController {
-    constructor(private userService: UsersService) { }
+    constructor(private userService: UsersService, private authService: AuthService) { }
 
-    @Post()
-    createUser(@Body() body: CreateUserDto) {
-        return this.userService.create(body);
+    @Post('/auth/signup')
+    async createUser(@Body() body: CreateUserDto) {
+        const user = await this.authService.signup(body);
+        return user;
+    }
+
+    @Post('/auth/signin')
+    async signin(@Body() body: CreateUserDto) {
+        const { email, password } = body;
+        const user = await this.authService.signin(email, password);
+        return user;
     }
 
     @Get('/:id')

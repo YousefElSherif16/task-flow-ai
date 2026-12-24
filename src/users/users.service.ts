@@ -14,12 +14,20 @@ export class UsersService {
         return this.repo.save(user);
     }
 
-    findOne(id: number) {
-        return this.repo.findOneBy({ id });
+    async findOne(id: number) {
+        const user = await this.repo.findOneBy({ id });
+        if (user === null) {
+            throw new NotFoundException('no users found');
+        }
+        return user;
     }
 
-    findByEmail(email: string) {
-        return this.repo.findOneBy({ email });
+    async findByEmail(email: string) {
+        const user = await this.repo.findOneBy({ email });
+        if (user === null) {
+            throw new NotFoundException('no users found');
+        }
+        return user;
     }
 
     async update(id: number, attrs: Partial<User>) {
