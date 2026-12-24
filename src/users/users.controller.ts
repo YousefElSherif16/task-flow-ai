@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Session } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { Serialize } from '../interceptors/serialize.interceptor';
 import { CreateUserDto } from './dtos/create-user.dto';
@@ -18,10 +18,16 @@ export class UsersController {
     }
 
     @Post('/auth/signin')
-    async signin(@Body() body: CreateUserDto) {
+    async signin(@Body() body: CreateUserDto, @Session() session: any) {
         const { email, password } = body;
         const user = await this.authService.signin(email, password);
+        session.userId = user.id;
         return user;
+    }
+
+    @Post('/signout')
+    async signout(@Session() session: any) {
+        session.userId = null;
     }
 
     @Get('/:id')
