@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Session } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Session, UseGuards } from '@nestjs/common';
+import { SigninDto } from './dtos/signin.dto';
+import { AuthGuard } from '../guards/auth.guard';
 import { UsersService } from './users.service';
 import { Serialize } from '../interceptors/serialize.interceptor';
 import { CreateUserDto } from './dtos/create-user.dto';
@@ -13,6 +15,7 @@ import { User } from './users.entity';
 export class UsersController {
     constructor(private userService: UsersService, private authService: AuthService) { }
 
+    @UseGuards(AuthGuard)
     @Get('/current')
     async getCurrentUser(@CurrentUser() currentUser: User) {
         return currentUser;
@@ -25,35 +28,40 @@ export class UsersController {
     }
 
     @Post('/auth/signin')
-    async signin(@Body() body: CreateUserDto, @Session() session: any) {
+    async signin(@Body() body: SigninDto, @Session() session: any) {
         const { email, password } = body;
         const user = await this.authService.signin(email, password);
         session.userId = user.id;
         return user;
     }
 
+    @UseGuards(AuthGuard)
     @Post('/signout')
     async signout(@Session() session: any) {
         session.userId = null;
     }
 
+    @UseGuards(AuthGuard)
     @Get('/:id')
-    findOneUser(@Param('id') id: string) {
-        return this.userService.findOne(parseInt(id));
+    findOneUser(@Param('id', ParseIntPipe) id: number) {
+        return this.userService.findOne(id);
     }
 
+    @UseGuards(AuthGuard)
     @Get()
     findUserByEmail(@Query('email') email: string) {
         return this.userService.findByEmail(email);
     }
 
+    @UseGuards(AuthGuard)
     @Patch('/:id')
-    updateUser(@Param('id') id: string, @Body() body: UpdateUserDto) {
-        return this.userService.update(parseInt(id), body);
+    updateUser(@Param('id', ParseIntPipe) id: number, @Body() body: UpdateUserDto) {
+        return this.authService.update(id, body);
     }
 
+    @UseGuards(AuthGuard)
     @Delete('/:id')
-    deleteUser(@Param('id') id: string) {
-        return this.userService.remove(parseInt(id));
+    deleteUser(@Param('id', ParseIntPipe) id: number) {
+        return this.userService.remove(id);
     }
 }
