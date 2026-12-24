@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { randomBytes, scrypt as _scrypt } from 'crypto';
 import { promisify } from 'util';
+import { UpdateUserDto } from './dtos/update.user.dto';
 
 interface IUSER {
     email: string;
@@ -22,14 +23,21 @@ export class AuthService {
             throw new BadRequestException('email already exists!')
         }
 
-        const salt = randomBytes(8).toString('hex');
-
-        const hash = (await scrypt(body.password, salt, 32)) as Buffer;
-
-        const result = salt + '.' + hash.toString('hex');
-
-        const newUser = await this.usersService.create({ ...body, password: result });
+        const newUser = await this.usersService.create({ ...body, password: await this.hashPassword(body.password) });
         return newUser;
+    }
+
+    async update(id: number, attrs: UpdateUserDto) {
+        if (attrs.password) {
+            attrs = { ...attrs, password: await this.hashPassword(attrs.password) };
+        }
+        return this.usersService.update(id, attrs);
+    }
+
+    private async hashPassword(password: string) {
+        const salt = randomBytes(8).toString('hex');
+        const hash = (await scrypt(password, salt, 32)) as Buffer;
+        return salt + '.' + hash.toString('hex');
     }
 
     async signin(email: string, password: string) {
