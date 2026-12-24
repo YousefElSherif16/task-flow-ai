@@ -5,11 +5,18 @@ import { CreateUserDto } from './dtos/create-user.dto';
 import { UpdateUserDto } from './dtos/update.user.dto';
 import { UserDto } from './dtos/user.dto';
 import { AuthService } from './auth.service';
+import { CurrentUser } from './decorators/current-user.decorator';
+import { User } from './users.entity';
 
 @Controller('users')
 @Serialize(UserDto)
 export class UsersController {
     constructor(private userService: UsersService, private authService: AuthService) { }
+
+    @Get('/current')
+    async getCurrentUser(@CurrentUser() currentUser: User) {
+        return currentUser;
+    }
 
     @Post('/auth/signup')
     async createUser(@Body() body: CreateUserDto) {
